@@ -24,7 +24,7 @@ jobs:
           mkdir -p build/gen build/classes build/dex build/native/lib/arm64-v8a
           "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" --target=aarch64-linux-android26 -O2 -shared -fPIC native/pty.c -o build/native/lib/arm64-v8a/libpty.so
           "$BT/aapt2" compile --dir app/src/main/res -o build/res.zip
-          "$BT/aapt2" link -o build/base.apk -I "$PLATFORM" --manifest app/src/main/AndroidManifest.xml --java build/gen --min-sdk-version 26 --target-sdk-version 28 --version-code 44 --version-name 2.9.5 -A app/src/main/assets -R build/res.zip
+          "$BT/aapt2" link -o build/base.apk -I "$PLATFORM" --manifest app/src/main/AndroidManifest.xml --java build/gen --min-sdk-version 26 --target-sdk-version 28 --version-code 45 --version-name 2.9.6 -A app/src/main/assets -R build/res.zip
           javac -source 8 -target 8 -cp "$PLATFORM" -d build/classes $(find build/gen -name '*.java')
           "$K/bin/kotlinc" -jvm-target 1.8 -no-stdlib -classpath "$PLATFORM:$K/lib/kotlin-stdlib.jar:build/classes:app/libs/xz-android.jar" -d build/classes $(find app/src/main/java -name '*.kt')
           jar cf build/classes.jar -C build/classes .

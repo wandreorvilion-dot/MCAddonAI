@@ -105,7 +105,7 @@ class MainActivity:Activity(){ lateinit var web:WebView; var webAgent:WebView?=n
  private var started=false
  private var autoSetupDone=false
  private fun toolsMissing():Boolean{val mgr=SetupManager(this,{},{_,_,_->});return ToolStore.catalog.any{!it.core&&!mgr.toolInstalled(it.id)}}
- private fun startApp(){if(started)return;started=true;UserFolder.create();if(!setupReady()||toolsMissing()){showSetup();return};Thread{runCatching{SetupManager(this@MainActivity,{},{_,_,_->}).writeApkBuildAssets()}}.start();TerminalSession.current?.let{if(!it.running()){it.stop();TerminalSession.current=null}};showTerminal() }
+ private fun startApp(){if(started)return;started=true;UserFolder.create();PhoneBridge.start(this);if(!setupReady()||toolsMissing()){showSetup();return};Thread{runCatching{SetupManager(this@MainActivity,{},{_,_,_->}).writeApkBuildAssets()}}.start();TerminalSession.current?.let{if(!it.running()){it.stop();TerminalSession.current=null}};showTerminal() }
  private fun migrateProviders(){val p=getSharedPreferences("providers",0);val v=ProviderVault(this);val e=p.edit();for(old in listOf("provider0","provider1","provider2")){val base=p.getString("$old.base","").orEmpty();val id=ProviderCore.migrateProvider(old,base);if(id.isBlank())continue;val secret=v.get(old);if(secret.isNotBlank()&&v.get(id).isBlank())v.put(id,secret);val m=p.getString("$old.model","").orEmpty();if(m.isNotBlank()&&p.getString("$id.model","").isNullOrBlank())e.putString("$id.model",m);e.putString("$id.base",ProviderCore.presetBase(id));if(p.getString("active_provider","")==old)e.putString("active_provider",id);v.remove(old);e.remove("$old.model");e.remove("$old.base")};e.commit()}
  fun page(title:String,active:String="",subtitle:String=""):LinearLayout {
   val root=LinearLayout(this).apply{orientation=1;setPadding(dp(16),dp(14),dp(16),dp(12));setBackgroundColor(Color.rgb(5,5,5))}
@@ -615,5 +615,8 @@ class MainActivity:Activity(){ lateinit var web:WebView; var webAgent:WebView?=n
   runCatching{startActivity(intent)}.onFailure{
    Toast.makeText(this,"Nao consegui abrir o instalador: ${it.message}",Toast.LENGTH_LONG).show()}
  }
+ override fun onResume(){super.onResume();PhoneBridge.activity=this}
+ override fun onPause(){if(PhoneBridge.activity===this&&isFinishing)PhoneBridge.activity=null;super.onPause()}
+ override fun onStop(){if(PhoneBridge.activity===this)PhoneBridge.activity=null;super.onStop()}
  override fun onDestroy(){TerminalSession.current?.clearCallbacks();TerminalSession.manualSession?.clearCallbacks();webAgent?.destroy();webManual?.destroy();webAgent=null;webManual=null;super.onDestroy()}
 }
